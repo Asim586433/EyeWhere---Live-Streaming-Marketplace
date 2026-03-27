@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EyeWhere - Live Streaming Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Text', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background: #0a0a0f;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+
+        /* Modern Glassmorphism Effects */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Screen Transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        /* Modern UI Components */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 24px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .input-modern {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 14px 18px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-modern:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .bento-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bento-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        /* Live Stream Card */
+        .stream-card {
+            background: rgba(20, 20, 30, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stream-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .stream-thumbnail {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .live-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #ff3b30;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .viewer-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: white;
+        }
+
+        /* Chat Messages */
+        .chat-message {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending { background: #ff9800; color: #fff; }
+        .status-accepted { background: #4caf50; color: #fff; }
+        .status-completed { background: #2196f3; color: #fff; }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* Micro-interactions */
+        .hover-scale {
+            transition: transform 0.2s ease;
+        }
+
+        .hover-scale:hover {
+            transform: scale(1.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 450px) {
+            .bento-grid {
+                gap: 10px;
+            }
+            
+            .btn-primary {
+                padding: 12px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Splash Screen -->
+        <div id="splashScreen" class="screen active">
+            <div style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div style="text-align: center; animation: float 3s ease-in-out infinite;">
+                    <h1 style="font-size: 48px; color: white; margin-bottom: 16px;">EyeWhere</h1>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 18px;">Live Marketplace</p>
+                </div>
+                <div style="position: absolute; bottom: 50px;">
+                    <div style="width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: pulse 1s infinite;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen -->
+        <div id="onboardingScreen" class="screen">
+            <div style="padding: 60px 20px 40px;">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="font-size: 32px; color: white; margin-bottom: 12px;">Welcome to EyeWhere</h1>
+                    <p style="color: rgba(255,255,255,0.7);">Live streaming marketplace</p>
+                </div>
+                
+                <div class="bento-grid">
+                    <div class="bento-item" style="text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">🎥</div>
+                        <h3 style="color: white; margin-bottom: 8px;">Watch Live</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 14px;">Discover amazing streams</p>
+                    </div>
+                    <div class="bento-item" style="text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">📅</div>
+                        <h3 style="color: white; margin-bottom: 8px;">Book Streamers</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 14px;">Personalized experiences</p>
+                    </div>
+                    <div class="bento-item" style="text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">📍</div>
+                        <h3 style="color: white; margin-bottom: 8px;">Go Live Anywhere</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 14px;">Share your location</p>
+                    </div>
+                    <div class="bento-item" style="text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">💰</div>
+                        <h3 style="color: white; margin-bottom: 8px;">Earn Money</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 14px;">Monetize your content</p>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="navigateTo('login')" style="width: 100%; margin-top: 30px;">Get Started</button>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen">
+            <div style="padding: 80px 20px 40px;">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="font-size: 36px; color: white; margin-bottom: 12px;">Welcome Back</h1>
+                    <p style="color: rgba(255,255,255,0.7);">Sign in to continue</p>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <input type="email" id="loginEmail" class="input-modern" placeholder="Email" style="width: 100%; margin-bottom: 16px;">
+                    <input type="password" id="loginPassword" class="input-modern" placeholder="Password" style="width: 100%;">
+                </div>
+                
+                <button class="btn-primary" onclick="handleLogin()" style="width: 100%; margin-bottom: 20px;">Sign In</button>
+                
+                <div style="text-align: center;">
+                    <span style="color: rgba(255,255,255,0.6);">Don't have an account? </span>
+                    <a href="#" onclick="navigateTo('signup')" style="color: #667eea; text-decoration: none;">Sign Up</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Up Screen -->
+        <div id="signupScreen" class="screen">
+            <div style="padding: 60px 20px 40px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="font-size: 32px; color: white; margin-bottom: 12px;">Create Account</h1>
+                    <p style="color: rgba(255,255,255,0.7);">Join EyeWhere today</p>
+                </div>
+                
+                <div>
+                    <input type="text" id="signupName" class="input-modern" placeholder="Display Name" style="width: 100%; margin-bottom: 16px;">
+                    <input type="email" id="signupEmail" class="input-modern" placeholder="Email" style="width: 100%; margin-bottom: 16px;">
+                    <input type="password" id="signupPassword" class="input-modern" placeholder="Password" style="width: 100%; margin-bottom: 16px;">
+                    <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                        <span style="color: white;">Register as Streamer</span>
+                        <label class="switch">
+                            <input type="checkbox" id="isStreamer">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="handleSignup()" style="width: 100%; margin-bottom: 20px;">Sign Up</button>
+                
+                <div style="text-align: center;">
+                    <span style="color: rgba(255,255,255,0.6);">Already have an account? </span>
+                    <a href="#" onclick="navigateTo('login')" style="color: #667eea; text-decoration: none;">Sign In</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App with Tabs -->
+        <div id="mainApp" class="screen">
+            <!-- Tab Bar -->
+            <div style="position: fixed; bottom: 0; left: 0; right: 0; max-width: 450px; margin: 0 auto; background: rgba(10, 10, 15, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); padding: 12px 20px; z-index: 100;">
+                <div style="display: flex; justify-content: space-around;">
+                    <div class="tab-item" data-tab="home" onclick="switchTab('home')" style="text-align: center; cursor: pointer;">
+                        <div style="font-size: 24px;">🏠</div>
+                        <div style="font-size: 12px; color: #667eea;">Home</div>
+                    </div>
+                    <div class="tab-item" data-tab="dashboard" onclick="switchTab('dashboard')" style="text-align: center; cursor: pointer;">
+                        <div style="font-size: 24px;">📊</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6);">Dashboard</div>
+                    </div>
+                    <div class="tab-item" data-tab="notifications" onclick="switchTab('notifications')" style="text-align: center; cursor: pointer;">
+                        <div style="font-size: 24px;">🔔</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6);">Alerts</div>
+                    </div>
+                    <div class="tab-item" data-tab="profile" onclick="switchTab('profile')" style="text-align: center; cursor: pointer;">
+                        <div style="font-size: 24px;">👤</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6);">Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Home Feed Tab -->
+            <div id="homeTab" class="tab-content" style="padding: 20px 16px 80px;">
+                <div style="margin-bottom: 20px;">
+                    <h2 style="color: white; font-size: 28px; margin-bottom: 8px;">Live Now</h2>
+                    <div style="display: flex; gap: 10px; overflow-x: auto; padding: 8px 0;">
+                        <span style="background: rgba(102,126,234,0.3); padding: 6px 16px; border-radius: 20px; color: white; font-size: 14px;">All</span>
+                        <span style="background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; color: white; font-size: 14px;">Gaming</span>
+                        <span style="background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; color: white; font-size: 14px;">Travel</span>
+                        <span style="background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; color: white; font-size: 14px;">Music</span>
+                        <span style="background: rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; color: white; font-size: 14px;">Sports</span>
+                    </div>
+                </div>
+
+                <div id="streamList"></div>
+                
+                <!-- Ad Banner -->
+                <div class="glass-card" style="padding: 16px; margin: 20px 0; text-align: center;">
+                    <p style="color: rgba(255,255,255,0.6); font-size: 12px;">Advertisement</p>
+                    <p style="color: white; margin-top: 8px;">✨ Get 20% off on first booking! Use code: EYEWHERE20</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content" style="display: none; padding: 20px 16px 80px;">
+                <h2 style="color: white; font-size: 24px; margin-bottom: 20px;">Streamer Dashboard</h2>
+                
+                <div class="glass-card" style="padding: 20px; margin-bottom: 20px;">
+                    <h3 style="color: white; margin-bottom: 16px;">Go Live</h3>
+                    <input type="text" id="streamTitle" class="input-modern" placeholder="Stream Title" style="width: 100%; margin-bottom: 12px;">
+                    <input type="text" id="streamLocation" class="input-modern" placeholder="Location" style="width: 100%; margin-bottom: 16px;">
+                    <button class="btn-primary" onclick="startLiveStream()" style="width: 100%;">🔴 Go Live</button>
+                </div>
+                
+                <div class="glass-card" style="padding: 20px;">
+                    <h3 style="color: white; margin-bottom: 16px;">Manage Bookings</h3>
+                    <div id="bookingsList"></div>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notificationsTab" class="tab-content" style="display: none; padding: 20px 16px 80px;">
+                <h2 style="color: white; font-size: 24px; margin-bottom: 20px;">Notifications</h2>
+                <div id="notificationsList"></div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-content" style="display: none; padding: 20px 16px 80px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 48px;">👤</span>
+                    </div>
+                    <h3 id="profileName" style="color: white; font-size: 24px;">User Name</h3>
+                    <p id="profileEmail" style="color: rgba(255,255,255,0.6);">user@example.com</p>
+                </div>
+                
+                <div class="glass-card" style="padding: 20px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                        <span style="color: white;">Followers</span>
+                        <span style="color: #667eea; font-weight: bold;">1,234</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: white;">Following</span>
+                        <span style="color: #667eea; font-weight: bold;">567</span>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary" onclick="handleLogout()" style="width: 100%;">Logout</button>
+            </div>
+        </div>
+
+        <!-- Live Stream Modal -->
+        <div id="liveStreamModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 2000; overflow-y: auto;">
+            <div style="position: relative; height: 100%;">
+                <button onclick="closeLiveStream()" style="position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.5); border: none; width: 40px; height: 40px; border-radius: 20px; color: white; font-size: 24px; cursor: pointer; z-index: 10;">←</button>
+                <div style="height: 60%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 20px;">🎥</div>
+                        <h3 id="liveStreamTitle" style="color: white;">Live Stream</h3>
+                        <p id="liveStreamerName" style="color: rgba(255,255,255,0.8);">Streamer Name</p>
+                        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px;">
+                            <span>👁 1,234 viewers</span>
+                            <button class="btn-primary" onclick="openBooking()" style="padding: 8px 20px;">Book</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="height: 40%; background: #0a0a0f; padding: 20px;">
+                    <h4 style="color: white; margin-bottom: 16px;">Chat</h4>
+                    <div id="chatMessages" style="height: 200px; overflow-y: auto; margin-bottom: 12px;"></div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="chatInput" class="input-modern" placeholder="Send a message..." style="flex: 1;">
+                        <button class="btn-primary" onclick="sendChatMessage()" style="padding: 12px 20px;">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Modal -->
+        <div id="bookingModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 2001; align-items: center; justify-content: center; padding: 20px;">
+            <div class="glass-card" style="max-width: 400px; width: 100%; padding: 30px;">
+                <h3 style="color: white; margin-bottom: 20px;">Book Streamer</h3>
+                <input type="text" id="bookingTitle" class="input-modern" placeholder="Title" style="width: 100%; margin-bottom: 12px;">
+                <textarea id="bookingDescription" class="input-modern" placeholder="Description" rows="3" style="width: 100%; margin-bottom: 12px;"></textarea>
+                <input type="number" id="bookingAmount" class="input-modern" placeholder="Amount ($)" style="width: 100%; margin-bottom: 12px;">
+                <input type="datetime-local" id="bookingTime" class="input-modern" style="width: 100%; margin-bottom: 20px;">
+                <button class="btn-primary" onclick="processPayment()" style="width: 100%;">Pay with Stripe</button>
+                <button class="btn-secondary" onclick="closeBooking()" style="width: 100%; margin-top: 12px;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 26px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255,255,255,0.2);
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+
+    <script>
+        // State Management
+        let currentUser = null;
+        let isStreamer = false;
+        let streams = [];
+        let bookings = [];
+        let notifications = [];
+        let chatMessages = [];
+
+        // Dummy Data
+        const dummyStreams = [
+            { id: 1, streamerName: "TravelGuru", title: "Exploring Tokyo Streets", location: "Tokyo, Japan", viewers: 1234, thumbnail: "🌆", isLive: true },
+            { id: 2, streamerName: "FoodieAdventures", title: "Street Food Tour", location: "Bangkok, Thailand", viewers: 856, thumbnail: "🍜", isLive: true },
+            { id: 3, streamerName: "NatureExplorer", title: "Mountain Hiking Live", location: "Swiss Alps", viewers: 2341, thumbnail: "⛰️", isLive: true },
+            { id: 4, streamerName: "MusicMaestro", title: "Live Acoustic Session", location: "Nashville, USA", viewers: 3421, thumbnail: "🎸", isLive: true }
+        ];
+
+        const dummyNotifications = [
+            { id: 1, title: "Booking Request", message: "TravelGuru has accepted your booking", time: "5 min ago", read: false },
+            { id: 2, title: "Stream Started", message: "FoodieAdventures is now live!", time: "1 hour ago", read: false },
+            { id: 3, title: "Payment Received", message: "You received $50 from booking", time: "2 hours ago", read: true }
+        ];
+
+        // Navigation Functions
+        function navigateTo(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`${screen}Screen`).classList.add('active');
+            
+            if (screen === 'main') {
+                loadHomeFeed();
+                loadBookings();
+                loadNotifications();
+                updateProfileInfo();
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.getElementById(`${tab}Tab`).style.display = 'block';
+            
+            document.querySelectorAll('.tab-item div:last-child').forEach(t => t.style.color = 'rgba(255,255,255,0.6)');
+            document.querySelector(`.tab-item[data-tab="${tab}"] div:last-child`).style.color = '#667eea';
+            
+            if (tab === 'home') loadHomeFeed();
+            if (tab === 'dashboard') loadBookings();
+            if (tab === 'notifications') loadNotifications();
+        }
+
+        // Auth Functions
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = { email, name: email.split('@')[0], isStreamer: false };
+                navigateTo('main');
+            } else {
+                alert('Please enter email and password');
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const isStreamerChecked = document.getElementById('isStreamer').checked;
+            
+            if (name && email && password) {
+                currentUser = { name, email, isStreamer: isStreamerChecked };
+                navigateTo('main');
+            } else {
+                alert('Please fill all fields');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            navigateTo('login');
+        }
+
+        // Load Home Feed
+        function loadHomeFeed() {
+            const streamList = document.getElementById('streamList');
+            streamList.innerHTML = dummyStreams.map(stream => `
+                <div class="stream-card" onclick="openLiveStream(${stream.id})">
+                    <div class="stream-thumbnail" style="display: flex; align-items: center; justify-content: center; font-size: 80px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        ${stream.thumbnail}
+                        <div class="live-badge">🔴 LIVE</div>
+                        <div class="viewer-badge">👁 ${stream.viewers}</div>
+                    </div>
+                    <div style="padding: 16px;">
+                        <h3 style="color: white; margin-bottom: 8px;">${stream.title}</h3>
+                        <p style="color: rgba(255,255,255,0.7); margin-bottom: 4px;">${stream.streamerName}</p>
+                        <p style="color: rgba(255,255,255,0.5); font-size: 12px;">📍 ${stream.location}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Live Stream Functions
+        function openLiveStream(streamId) {
+            const stream = dummyStreams.find(s => s.id === streamId);
+            document.getElementById('liveStreamTitle').innerText = stream.title;
+            document.getElementById('liveStreamerName').innerText = stream.streamerName;
+            document.getElementById('liveStreamModal').style.display = 'block';
+            loadChatMessages();
+        }
+
+        function closeLiveStream() {
+            document.getElementById('liveStreamModal').style.display = 'none';
+        }
+
+        function loadChatMessages() {
+            const chatContainer = document.getElementById('chatMessages');
+            chatContainer.innerHTML = `
+                <div class="chat-message"><strong>TravelGuru:</strong> Welcome to the stream! 🎉</div>
+                <div class="chat-message"><strong>Viewer1:</strong> Amazing location!</div>
+                <div class="chat-message"><strong>Viewer2:</strong> This is awesome 🔥</div>
+            `;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            if (input.value.trim()) {
+                const chatContainer = document.getElementById('chatMessages');
+                const newMessage = document.createElement('div');
+                newMessage.className = 'chat-message';
+                newMessage.innerHTML = `<strong>${currentUser?.name || 'You'}:</strong> ${input.value}`;
+                chatContainer.appendChild(newMessage);
+                input.value = '';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // Streamer Functions
+        function startLiveStream() {
+            const title = document.getElementById('streamTitle').value;
+            const location = document.getElementById('streamLocation').value;
+            
+            if (title && location) {
+                alert('🎥 You are now live! Your stream will appear in the home feed.');
+                document.getElementById('streamTitle').value = '';
+                document.getElementById('streamLocation').value = '';
+                loadHomeFeed();
+            } else {
+                alert('Please enter stream title and location');
+            }
+        }
+
+        // Booking Functions
+        function openBooking() {
+            closeLiveStream();
+            document.getElementById('bookingModal').style.display = 'flex';
+        }
+
+        function closeBooking() {
+            document.getElementById('bookingModal').style.display = 'none';
+        }
+
+        function processPayment() {
+            const title = document.getElementById('bookingTitle').value;
+            const description = document.getElementById('bookingDescription').value;
+            const amount = document.getElementById('bookingAmount').value;
+            const time = document.getElementById('bookingTime').value;
+            
+            if (title && description && amount && time) {
+                alert(`✅ Payment processed successfully! Amount: $${amount}\nBooking request sent to streamer.`);
+                closeBooking();
+                
+                // Add to bookings
+                bookings.push({
+                    id: Date.now(),
+                    title,
+                    description,
+                    amount,
+                    scheduledTime: time,
+                    status: 'pending',
+                    userName: currentUser?.name
+                });
+                
+                // Add notification
+                notifications.unshift({
+                    id: Date.now(),
+                    title: 'Booking Created',
+                    message: `Your booking "${title}" is pending approval`,
+                    time: 'Just now',
+                    read: false
+                });
+                
+                loadBookings();
+                loadNotifications();
+            } else {
+                alert('Please fill all booking details');
+            }
+        }
+
+        function loadBookings() {
+            const bookingsList = document.getElementById('bookingsList');
+            if (bookings.length === 0) {
+                bookingsList.innerHTML = '<p style="color: rgba(255,255,255,0.6); text-align: center;">No bookings yet</p>';
+                return;
+            }
+            
+            bookingsList.innerHTML = bookings.map(booking => `
+                <div class="glass-card" style="padding: 16px; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <strong style="color: white;">${booking.title}</strong>
+                        <span class="status-badge status-${booking.status}">${booking.status.toUpperCase()}</span>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 8px;">${booking.description}</p>
+                    <p style="color: #667eea; font-weight: bold;">$${booking.amount}</p>
+                    <p style="color: rgba(255,255,255,0.5); font-size: 12px;">${new Date(booking.scheduledTime).toLocaleString()}</p>
+                    ${booking.status === 'pending' ? `
+                        <div style="display: flex; gap: 8px; margin-top: 12px;">
+                            <button class="btn-primary" onclick="updateBookingStatus(${booking.id}, 'accepted')" style="flex: 1; padding: 8px;">Accept</button>
+                            <button class="btn-secondary" onclick="updateBookingStatus(${booking.id}, 'rejected')" style="flex: 1; padding: 8px;">Reject</button>
+                        </div>
+                    ` : booking.status === 'accepted' ? `
+                        <button class="btn-primary" onclick="updateBookingStatus(${booking.id}, 'completed')" style="width: 100%; margin-top: 12px; padding: 8px;">Mark Completed</button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updateBookingStatus(bookingId, status) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (booking) {
+                booking.status = status;
+                loadBookings();
+                
+                notifications.unshift({
+                    id: Date.now(),
+                    title: 'Booking Update',
+                    message: `Your booking "${booking.title}" has been ${status}`,
+                    time: 'Just now',
+                    read: false
+                });
+                loadNotifications();
+                alert(`Booking ${status}!`);
+            }
+        }
+
+        function loadNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            if (notifications.length === 0 && dummyNotifications.length > 0) {
+                notifications = [...dummyNotifications];
+            }
+            
+            notificationsList.innerHTML = notifications.map(notif => `
+                <div class="glass-card" style="padding: 16px; margin-bottom: 12px; ${!notif.read ? 'border-left: 3px solid #667eea;' : ''}">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <strong style="color: white;">${notif.title}</strong>
+                        <span style="color: rgba(255,255,255,0.5); font-size: 12px;">${notif.time}</span>
+                    </div>
+                    <p style="color: rgba(255,255,255,0.7);">${notif.message}</p>
+                </div>
+            `).join('');
+        }
+
+        function updateProfileInfo() {
+            if (currentUser) {
+                document.getElementById('profileName').innerText = currentUser.name || currentUser.email?.split('@')[0];
+                document.getElementById('profileEmail').innerText = currentUser.email;
+            }
+        }
+
+        // Auto redirect after splash
+        setTimeout(() => {
+            const splash = document.getElementById('splashScreen');
+            if (splash.classList.contains('active')) {
+                navigateTo('onboarding');
+            }
+        }, 2000);
+
+        // Initialize
+        function init() {
+            console.log('EyeWhere App Initialized');
+        }
+        
+        init();
+    </script>
+</body>
+</html>
